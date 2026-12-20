@@ -113,7 +113,7 @@ $('make').onclick = () => {
   const set = (k, id) => { const v = $(id).value.trim(); if (v) p.set(k, v); };
   set('track', 'track'); set('dl', 'dl'); set('title', 'title');
   if ($('show').checked) { set('key', 'key'); set('bpm', 'bpm'); }
-  url = location.href.replace(/maker\.html.*$/, '') + '?' + p;
+  url = new URL('./', location.href).href + '?' + p;
   $('out').innerHTML = '';
   const a = document.createElement('a'); a.href = url; a.target = '_blank'; a.textContent = url;
   $('out').appendChild(a);
