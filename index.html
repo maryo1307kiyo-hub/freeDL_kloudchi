@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>kloudchi free download</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0b10;--ink:#f2f2f5;--sub:#9a9aa8;--ac:#ff5a1f;--card:#17171f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans JP",system-ui,sans-serif;min-height:100vh;display:grid;place-items:center;padding:24px 16px}
+main{width:100%;max-width:440px}
+.art{aspect-ratio:1;border-radius:14px;background:radial-gradient(circle at 30% 30%,#ff5a1f,#6b1fff 60%,#0b0b10) center/cover;display:grid;place-items:end start;padding:20px;margin-bottom:22px}
+.art span{font:700 15px "Space Grotesk";opacity:.9}.art.img span{display:none}
+h1{font:700 36px/1.05 "Space Grotesk","Noto Sans JP",sans-serif;margin:0 0 6px}
+p.meta{margin:0 0 6px;color:var(--ac);font:700 14px "Space Grotesk"}p.meta:empty{display:none}
+p.lead{color:var(--sub);margin:0 0 18px}
+iframe{width:100%;height:120px;border:0;border-radius:12px;margin-bottom:16px}
+.step{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:12px 16px;margin-bottom:10px;border:1px solid #2a2a36;border-radius:12px;background:var(--card);color:var(--ink);font:700 16px "Noto Sans JP";text-decoration:none;cursor:pointer}
+.step b{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#2a2a36;font-size:14px}
+.step.done{border-color:var(--ac)}.step.done b{background:var(--ac)}
+.step i{margin-left:auto;font-style:normal;color:var(--sub);font-size:13px;font-weight:400}
+#dl{display:block;text-align:center;margin-top:16px;padding:16px;border-radius:12px;background:#2a2a36;color:var(--sub);font:700 17px "Noto Sans JP";text-decoration:none;pointer-events:none}
+#dl.on{background:var(--ac);color:#fff;pointer-events:auto}
+nav{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:28px;padding-top:20px;border-top:1px solid #22222c}nav:empty{display:none}
+nav a{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--card);border:1px solid #2a2a36;color:var(--ink);font:700 14px "Space Grotesk";text-decoration:none}nav a:hover,nav a:focus-visible{border-color:var(--ac);color:var(--ac);outline:none}
+small{display:block;color:var(--sub);margin-top:14px;font-size:13px;text-align:center}
+</style>
+</head>
+<body>
+<main>
+  <div class="art" id="art"><span id="artist"></span></div>
+  <h1 id="title">Free Download</h1>
+  <p class="meta" id="meta"></p>
+  <p class="lead">Follow to unlock free download</p>
+  <div id="player"></div>
+  <a class="step" id="ig" target="_blank" rel="noopener"><b>1</b>Instagramをフォロー<i>未完了</i></a>
+  <a class="step" id="sc" target="_blank" rel="noopener"><b>2</b>SoundCloudをフォロー<i>未完了</i></a>
+  <a id="dl" target="_blank" rel="noopener">⬇ 無料ダウンロード</a>
+  <small id="hint">2つともフォローするとダウンロードできます</small>
+  <nav id="social"></nav>
+</main>
+<script src="config.js"></script>
+<script>
+{
+const q = new URLSearchParams(location.search), D = window.CONFIG || {};
+const C = { artist: D.artist || '', instagram: D.instagram || '', soundcloud: D.soundcloud || '' };
+const $ = id => document.getElementById(id);
+const track = q.get('track'), dl = q.get('dl'), title = q.get('title');
+$('meta').textContent = [q.get('key'), q.get('bpm') && q.get('bpm') + ' BPM'].filter(Boolean).join(' / ');
+$('artist').textContent = C.artist;
+$('ig').href = C.instagram; $('sc').href = C.soundcloud;
+const SOC = [['ig','IG','Instagram',C.instagram],['x','X','X',D.x],['yt','YT','YouTube',D.youtube],['am','AM','Apple Music',D.applemusic],['sp','SP','Spotify',D.spotify]];
+for (const [k, label, name, href] of SOC) { if (!href || !/^https?:\/\//.test(href)) continue; const a = document.createElement('a'); a.href = href; a.target = '_blank'; a.rel = 'noopener'; a.textContent = label; a.title = name; a.setAttribute('aria-label', name); $('social').appendChild(a); }
+if (!C.instagram) $('ig').style.display = 'none'; if (!C.soundcloud) $('sc').style.display = 'none';
+if (title) { $('title').textContent = title; document.title = title + ' - free download'; }
+if (track) {
+  const f = document.createElement('iframe');
+  f.src = 'https://w.soundcloud.com/player/?url=' + encodeURIComponent(track) + '&color=%23ff5a1f&visual=false&show_comments=false';
+  f.allow = 'autoplay'; $('player').appendChild(f);
+  fetch('https://soundcloud.com/oembed?format=json&url=' + encodeURIComponent(track))
+    .then(r => r.json()).then(d => {
+      if (!title && d.title) {
+        const t = d.title.replace(/ by .+$/, '');
+        $('title').textContent = t; document.title = t + ' - free download';
+      }
+      if (d.thumbnail_url) {
+        $('art').style.backgroundImage = 'url("' + d.thumbnail_url.replace('-t500x500', '-t500x500') + '")';
+        $('art').classList.add('img');
+      }
+    }).catch(() => {});
+}
+const done = {};
+const check = () => {
+  if ((done.ig || !C.instagram) && (done.sc || !C.soundcloud) && dl) {
+    $('dl').href = dl; $('dl').classList.add('on');
+    $('hint').textContent = 'ありがとう！ダウンロードできます';
+  }
+};
+if (!dl) $('hint').textContent = 'ダウンロードリンクが設定されていません';
+for (const k of ['ig','sc']) $(k).addEventListener('click', () => {
+  done[k] = true; $(k).classList.add('done');
+  $(k).querySelector('i').textContent = '完了';
+  setTimeout(check, 800);
+});
+}
+</script>
+</body>
+</html>
