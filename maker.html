@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>フリーDLリンク作成</title>
+<meta name="robots" content="noindex">
+<style>
+body{margin:0;background:#0b0b10;color:#f2f2f5;font:16px/1.6 system-ui,sans-serif;padding:32px 16px}
+main{max-width:560px;margin:auto}h1{font-size:26px;margin:0 0 20px}
+h2{font-size:15px;color:#ff8a5c;margin:26px 0 6px}
+label{display:block;margin:12px 0 4px;font-weight:700}
+input{width:100%;box-sizing:border-box;font-size:16px;padding:12px;border-radius:10px;border:1px solid #2a2a36;background:#17171f;color:#fff}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.prev{display:flex;gap:12px;align-items:center;margin-top:10px;min-height:20px;color:#9a9aa8;font-size:14px}
+.prev img{width:56px;height:56px;border-radius:8px}
+button{margin-top:18px;min-height:44px;padding:0 18px;border:0;border-radius:10px;background:#ff5a1f;color:#fff;font-weight:700;font-size:16px;cursor:pointer}
+button.sub{background:#2a2a36}
+#out{margin-top:18px;word-break:break-all;background:#17171f;padding:12px;border-radius:10px;min-height:48px}
+a{color:#ff8a5c}small{color:#9a9aa8;display:block;margin-top:6px}
+.chk{display:flex;gap:8px;align-items:center;margin-top:12px}.chk input{width:auto}
+</style>
+</head>
+<body>
+<main>
+<h1>フリーDLリンク作成</h1>
+
+<h2>1. SoundCloudの曲</h2>
+<label for="track">曲のURL</label><input id="track" placeholder="https://soundcloud.com/...">
+<div class="prev" id="prev"></div>
+<label for="title">曲名（自動で入ります。直してもOK）</label><input id="title">
+
+<h2>2. ダウンロードリンク</h2>
+<label for="dl">シェアリンク（Drive・Dropboxなど）</label><input id="dl" placeholder="https://drive.google.com/...">
+<small>「リンクを知っている全員」が見られる設定にしておいてください。</small>
+
+<h2>3. キーとBPM</h2>
+<label for="file">手元の音源を選ぶと検知します（アップロードはされません）</label>
+<input id="file" type="file" accept="audio/*">
+<div class="prev" id="status"></div>
+<div class="row">
+  <div><label for="key">キー</label><input id="key" placeholder="例: F minor"></div>
+  <div><label for="bpm">BPM</label><input id="bpm" inputmode="decimal" placeholder="例: 128"></div>
+</div>
+<label class="chk"><input type="checkbox" id="show" checked>キーとBPMをフリーDLページにも表示する</label>
+
+<button id="make">リンクを作る</button> <button id="copy" class="sub">コピー</button>
+<div id="out"></div>
+<small>できたURLをSoundCloudの曲の「Buy link」に貼り、タイトルを「Free Download」にしてください。</small>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/essentia.js@0.1.3/dist/essentia-wasm.web.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/essentia.js@0.1.3/dist/essentia.js-core.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+
+// --- 曲名・ジャケットの自動取得 ---
+let timer;
+$('track').addEventListener('input', () => {
+  clearTimeout(timer);
+  timer = setTimeout(async () => {
+    const u = $('track').value.trim();
+    if (!/soundcloud\.com\//.test(u)) return;
+    $('prev').textContent = '曲情報を取得中…';
+    try {
+      const d = await (await fetch('https://soundcloud.com/oembed?format=json&url=' + encodeURIComponent(u))).json();
+      const t = (d.title || '').replace(/ by .+$/, '');
+      $('title').value = t;
+      $('prev').innerHTML = '';
+      if (d.thumbnail_url) { const i = document.createElement('img'); i.src = d.thumbnail_url; $('prev').appendChild(i); }
+      const s = document.createElement('span'); s.textContent = t + ' を取得しました'; $('prev').appendChild(s);
+    } catch (e) {
+      $('prev').textContent = '曲名を取得できませんでした。手で入力してください';
+    }
+  }, 500);
+});
+
+// --- キー・BPMの検知 ---
+let essentia = null;
+const ready = (typeof EssentiaWASM === 'function')
+  ? EssentiaWASM().then(w => { essentia = new Essentia(w); })
+  : Promise.reject();
+$('file').addEventListener('change', async () => {
+  const f = $('file').files[0]; if (!f) return;
+  $('status').textContent = '解析中…（数十秒かかることがあります）';
+  try {
+    await ready;
+    const ctx = new AudioContext({ sampleRate: 44100 });
+    const buf = await ctx.decodeAudioData(await f.arrayBuffer());
+    // モノラル化して、真ん中あたりの90秒を使う
+    const ch = buf.numberOfChannels, len = buf.length;
+    const start = Math.max(0, Math.floor(len / 2 - 44100 * 45));
+    const n = Math.min(len - start, 44100 * 90);
+    const mono = new Float32Array(n);
+    for (let c = 0; c < ch; c++) { const d = buf.getChannelData(c); for (let i = 0; i < n; i++) mono[i] += d[start + i] / ch; }
+    ctx.close();
+    const v = essentia.arrayToVector(mono);
+    const k = essentia.KeyExtractor(v);
+    const r = essentia.RhythmExtractor2013(v);
+    $('key').value = k.key + ' ' + k.scale;
+    $('bpm').value = Math.round(r.bpm);
+    $('status').textContent = '検知しました。違っていたら直してください';
+  } catch (e) {
+    $('status').textContent = '検知できませんでした。手で入力してください';
+  }
+});
+
+// --- リンク作成 ---
+let url = '';
+$('make').onclick = () => {
+  const p = new URLSearchParams();
+  const set = (k, id) => { const v = $(id).value.trim(); if (v) p.set(k, v); };
+  set('track', 'track'); set('dl', 'dl'); set('title', 'title');
+  if ($('show').checked) { set('key', 'key'); set('bpm', 'bpm'); }
+  url = location.href.replace(/maker\.html.*$/, '') + '?' + p;
+  $('out').innerHTML = '';
+  const a = document.createElement('a'); a.href = url; a.target = '_blank'; a.textContent = url;
+  $('out').appendChild(a);
+};
+$('copy').onclick = () => url && navigator.clipboard.writeText(url).then(() => $('copy').textContent = 'コピーしました');
+}
+</script>
+</body>
+</html>
