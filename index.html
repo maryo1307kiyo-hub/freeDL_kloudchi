@@ -24,6 +24,7 @@ iframe{width:100%;height:120px;border:0;border-radius:12px;margin-bottom:16px}
 #dl.on{background:var(--ac);color:#fff;pointer-events:auto}
 nav{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:28px;padding-top:20px;border-top:1px solid #22222c}nav:empty{display:none}
 nav a{display:flex;align-items:center;gap:10px;min-height:44px;padding:10px 14px;border-radius:12px;background:var(--card);border:1px solid #2a2a36;color:var(--ink);font:700 14px "Noto Sans JP",sans-serif;text-decoration:none}nav a:hover,nav a:focus-visible{border-color:var(--ac);color:var(--ac);outline:none}
+nav .more{grid-column:1/-1;margin:0 0 2px;color:var(--sub);font:700 13px "Space Grotesk",sans-serif;letter-spacing:.06em}
 nav a .ic{flex:none;width:20px;height:20px;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
 small{display:block;color:var(--sub);margin-top:14px;font-size:13px;text-align:center}
 </style>
@@ -35,10 +36,10 @@ small{display:block;color:var(--sub);margin-top:14px;font-size:13px;text-align:c
   <p class="meta" id="meta"></p>
   <p class="lead">Follow to unlock free download</p>
   <div id="player"></div>
-  <a class="step" id="ig" target="_blank" rel="noopener"><b>1</b>Instagramをフォロー<i>未完了</i></a>
-  <a class="step" id="sc" target="_blank" rel="noopener"><b>2</b>SoundCloudをフォロー<i>未完了</i></a>
-  <a id="dl" target="_blank" rel="noopener">⬇ 無料ダウンロード</a>
-  <small id="hint">2つともフォローするとダウンロードできます</small>
+  <a class="step" id="ig" target="_blank" rel="noopener"><b>1</b>Follow on Instagram<i>Pending</i></a>
+  <a class="step" id="sc" target="_blank" rel="noopener"><b>2</b>Follow on SoundCloud<i>Pending</i></a>
+  <a id="dl" target="_blank" rel="noopener">⬇ Free Download</a>
+  <small id="hint">Follow both to unlock the download</small>
   <nav id="social"></nav>
 </main>
 <script src="config.js"></script>
@@ -57,6 +58,7 @@ $('artist').textContent = C.artist;
 $('ig').href = C.instagram; $('sc').href = C.soundcloud;
 const SOC = [['ig','instagram','Instagram',C.instagram],['x','x','X',D.x],['yt','youtube','YouTube',D.youtube],['am','applemusic','Apple Music',D.applemusic],['sp','spotify','Spotify',D.spotify]];
 for (const [k, label, name, href] of SOC) { if (!href || !/^https?:\/\//.test(href)) continue; const a = document.createElement('a'); a.href = href; a.target = '_blank'; a.rel = 'noopener'; const ic = document.createElement('span'); ic.className = 'ic'; ic.style.setProperty('--ic', 'url("https://cdn.jsdelivr.net/npm/simple-icons@13/icons/' + label + '.svg")'); a.appendChild(ic); a.appendChild(document.createTextNode(name)); a.setAttribute('aria-label', name); $('social').appendChild(a); }
+if ($('social').children.length) { const h = document.createElement('p'); h.className = 'more'; h.textContent = 'More from ' + (C.artist || 'the artist'); $('social').prepend(h); }
 if (!C.instagram) $('ig').style.display = 'none'; if (!C.soundcloud) $('sc').style.display = 'none';
 if (title) { $('title').textContent = title; document.title = title + ' - free download'; }
 if (track) {
@@ -79,13 +81,13 @@ const done = {};
 const check = () => {
   if ((done.ig || !C.instagram) && (done.sc || !C.soundcloud) && dl) {
     $('dl').href = dl; $('dl').classList.add('on');
-    $('hint').textContent = 'ありがとう！ダウンロードできます';
+    $('hint').textContent = 'Thanks! Your download is ready';
   }
 };
-if (!dl) $('hint').textContent = 'ダウンロードリンクが設定されていません';
+if (!dl) $('hint').textContent = 'Download link not available';
 for (const k of ['ig','sc']) $(k).addEventListener('click', () => {
   done[k] = true; $(k).classList.add('done');
-  $(k).querySelector('i').textContent = '完了';
+  $(k).querySelector('i').textContent = 'Done';
   setTimeout(check, 800);
 });
 }
