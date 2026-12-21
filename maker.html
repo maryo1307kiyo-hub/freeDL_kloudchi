@@ -108,6 +108,13 @@ $('file').addEventListener('change', async () => {
   }
 });
 
+// --- is.gdで短縮 ---
+const shorten = long => new Promise(res => {
+  const cb = 'isgd' + Date.now(); window[cb] = d => { delete window[cb]; res((d && d.shorturl) || ''); };
+  const s = document.createElement('script'); s.src = 'https://is.gd/create.php?format=json&callback=' + cb + '&url=' + encodeURIComponent(long);
+  s.onerror = () => res(''); document.head.appendChild(s); setTimeout(() => res(''), 8000);
+});
+
 // --- リンク作成 ---
 let url = '';
 $('make').onclick = () => {
@@ -126,6 +133,13 @@ $('make').onclick = () => {
   const a = document.createElement('a'); a.href = url; a.target = '_blank'; a.textContent = url;
   $('out').appendChild(a);
   $('preview').src = url; $('preview').style.display = 'block';
+  $('copy').textContent = 'コピー';
+  const sp = document.createElement('div'); sp.textContent = '短縮URLを作成中…'; $('out').prepend(sp);
+  shorten(url).then(s => {
+    if (!s) { sp.textContent = '短縮できませんでした。下の長いURLを使ってください'; return; }
+    url = s; sp.textContent = '短縮URL（コピーされるのはこちら）: ';
+    const b = document.createElement('a'); b.href = s; b.target = '_blank'; b.textContent = s; sp.appendChild(b);
+  });
 };
 $('copy').onclick = () => url && navigator.clipboard.writeText(url).then(() => $('copy').textContent = 'コピーしました');
 }
