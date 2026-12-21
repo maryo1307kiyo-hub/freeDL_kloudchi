@@ -47,8 +47,12 @@ small{display:block;color:var(--sub);margin-top:14px;font-size:13px;text-align:c
 const q = new URLSearchParams(location.search), D = window.CONFIG || {};
 const C = { artist: D.artist || '', instagram: D.instagram || '', soundcloud: D.soundcloud || '' };
 const $ = id => document.getElementById(id);
-const track = q.get('track'), dl = q.get('dl'), title = q.get('title');
-$('meta').textContent = [q.get('key'), q.get('bpm') && q.get('bpm') + ' BPM'].filter(Boolean).join(' / ');
+// 短い形式(t/d/r/k/b)と従来の形式の両方に対応
+const track = q.get('track') || (q.get('t') ? 'https://soundcloud.com/' + q.get('t') : null);
+const dl = q.get('dl') || (q.get('d') ? 'https://www.dropbox.com/scl/fi/' + q.get('d') + (q.get('r') ? '?rlkey=' + q.get('r') : '') : null);
+const title = q.get('title');
+const qKey = q.get('key') || q.get('k'), qBpm = q.get('bpm') || q.get('b');
+$('meta').textContent = [qKey, qBpm && qBpm + ' BPM'].filter(Boolean).join(' / ');
 $('artist').textContent = C.artist;
 $('ig').href = C.instagram; $('sc').href = C.soundcloud;
 const SOC = [['ig','instagram','Instagram',C.instagram],['x','x','X',D.x],['yt','youtube','YouTube',D.youtube],['am','applemusic','Apple Music',D.applemusic],['sp','spotify','Spotify',D.spotify]];
