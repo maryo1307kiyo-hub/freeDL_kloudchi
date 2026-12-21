@@ -116,11 +116,12 @@ $('make').onclick = () => {
   // 追跡用の文字などを削って短くする
   const clean = s => { try { const u = new URL(s); if (/soundcloud\.com$/.test(u.hostname)) u.search = ''; else if (/dropbox\.com$/.test(u.hostname)) u.searchParams.delete('dl'); return u.href; } catch (e) { return s; } };
   const tr = $('track').value.trim(), d = $('dl').value.trim(), ti = $('title').value.trim();
-  if (tr) p.set('track', clean(tr));
-  if (d) p.set('dl', clean(d));
+  // SoundCloud・Dropboxは必要な部分だけを短い名前で入れる
+  if (tr) { try { const u = new URL(tr); if (u.hostname === 'soundcloud.com' || u.hostname === 'm.soundcloud.com') p.set('t', u.pathname.slice(1)); else p.set('track', clean(tr)); } catch (e) { p.set('track', tr); } }
+  if (d) { try { const u = new URL(d), m = /dropbox\.com$/.test(u.hostname) && u.pathname.match(/^\/scl\/fi\/(.+)$/); if (m) { p.set('d', m[1]); if (u.searchParams.get('rlkey')) p.set('r', u.searchParams.get('rlkey')); } else p.set('dl', clean(d)); } catch (e) { p.set('dl', d); } }
   if (ti && (ti !== autoTitle || !tr)) p.set('title', ti); // 自動で入った曲名のままなら省く
-  if ($('show').checked) { set('key', 'key'); set('bpm', 'bpm'); }
-  url = new URL('./', location.href).href + '?' + p;
+  if ($('show').checked) { set('k', 'key'); set('b', 'bpm'); }
+  url = new URL('./', location.href).href + '?' + p.toString().replace(/%2F/g, '/');
   $('out').innerHTML = '';
   const a = document.createElement('a'); a.href = url; a.target = '_blank'; a.textContent = url;
   $('out').appendChild(a);
