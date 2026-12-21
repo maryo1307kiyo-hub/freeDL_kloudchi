@@ -22,8 +22,9 @@ iframe{width:100%;height:120px;border:0;border-radius:12px;margin-bottom:16px}
 .step i{margin-left:auto;font-style:normal;color:var(--sub);font-size:13px;font-weight:400}
 #dl{display:block;text-align:center;margin-top:16px;padding:16px;border-radius:12px;background:#2a2a36;color:var(--sub);font:700 17px "Noto Sans JP";text-decoration:none;pointer-events:none}
 #dl.on{background:var(--ac);color:#fff;pointer-events:auto}
-nav{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:28px;padding-top:20px;border-top:1px solid #22222c}nav:empty{display:none}
-nav a{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--card);border:1px solid #2a2a36;color:var(--ink);font:700 14px "Space Grotesk";text-decoration:none}nav a:hover,nav a:focus-visible{border-color:var(--ac);color:var(--ac);outline:none}
+nav{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:28px;padding-top:20px;border-top:1px solid #22222c}nav:empty{display:none}
+nav a{display:flex;align-items:center;gap:10px;min-height:44px;padding:10px 14px;border-radius:12px;background:var(--card);border:1px solid #2a2a36;color:var(--ink);font:700 14px "Noto Sans JP",sans-serif;text-decoration:none}nav a:hover,nav a:focus-visible{border-color:var(--ac);color:var(--ac);outline:none}
+nav a .ic{flex:none;width:20px;height:20px;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
 small{display:block;color:var(--sub);margin-top:14px;font-size:13px;text-align:center}
 </style>
 </head>
@@ -50,8 +51,8 @@ const track = q.get('track'), dl = q.get('dl'), title = q.get('title');
 $('meta').textContent = [q.get('key'), q.get('bpm') && q.get('bpm') + ' BPM'].filter(Boolean).join(' / ');
 $('artist').textContent = C.artist;
 $('ig').href = C.instagram; $('sc').href = C.soundcloud;
-const SOC = [['ig','IG','Instagram',C.instagram],['x','X','X',D.x],['yt','YT','YouTube',D.youtube],['am','AM','Apple Music',D.applemusic],['sp','SP','Spotify',D.spotify]];
-for (const [k, label, name, href] of SOC) { if (!href || !/^https?:\/\//.test(href)) continue; const a = document.createElement('a'); a.href = href; a.target = '_blank'; a.rel = 'noopener'; a.textContent = label; a.title = name; a.setAttribute('aria-label', name); $('social').appendChild(a); }
+const SOC = [['ig','instagram','Instagram',C.instagram],['x','x','X',D.x],['yt','youtube','YouTube',D.youtube],['am','applemusic','Apple Music',D.applemusic],['sp','spotify','Spotify',D.spotify]];
+for (const [k, label, name, href] of SOC) { if (!href || !/^https?:\/\//.test(href)) continue; const a = document.createElement('a'); a.href = href; a.target = '_blank'; a.rel = 'noopener'; const ic = document.createElement('span'); ic.className = 'ic'; ic.style.setProperty('--ic', 'url("https://cdn.jsdelivr.net/npm/simple-icons@13/icons/' + label + '.svg")'); a.appendChild(ic); a.appendChild(document.createTextNode(name)); a.setAttribute('aria-label', name); $('social').appendChild(a); }
 if (!C.instagram) $('ig').style.display = 'none'; if (!C.soundcloud) $('sc').style.display = 'none';
 if (title) { $('title').textContent = title; document.title = title + ' - free download'; }
 if (track) {
