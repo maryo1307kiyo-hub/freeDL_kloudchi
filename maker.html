@@ -19,6 +19,7 @@ button.sub{background:#2a2a36}
 #out{margin-top:18px;word-break:break-all;background:#17171f;padding:12px;border-radius:10px;min-height:48px}
 a{color:#ff8a5c}small{color:#9a9aa8;display:block;margin-top:6px}
 .chk{display:flex;gap:8px;align-items:center;margin-top:12px}.chk input{width:auto}
+#preview{width:100%;height:760px;border:0;border-radius:14px;margin-top:18px;display:none;background:#0b0b10}
 </style>
 </head>
 <body>
@@ -46,6 +47,7 @@ a{color:#ff8a5c}small{color:#9a9aa8;display:block;margin-top:6px}
 
 <button id="make">リンクを作る</button> <button id="copy" class="sub">コピー</button>
 <div id="out"></div>
+<iframe id="preview" title="フリーDLページのプレビュー"></iframe>
 <small>できたURLをSoundCloudの曲の「Buy link」に貼り、タイトルを「Free Download」にしてください。</small>
 </main>
 
@@ -117,6 +119,7 @@ $('make').onclick = () => {
   $('out').innerHTML = '';
   const a = document.createElement('a'); a.href = url; a.target = '_blank'; a.textContent = url;
   $('out').appendChild(a);
+  $('preview').src = url; $('preview').style.display = 'block';
 };
 $('copy').onclick = () => url && navigator.clipboard.writeText(url).then(() => $('copy').textContent = 'コピーしました');
 }
