@@ -58,7 +58,7 @@ a{color:#ff8a5c}small{color:#9a9aa8;display:block;margin-top:6px}
 const $ = id => document.getElementById(id);
 
 // --- 曲名・ジャケットの自動取得 ---
-let timer;
+let timer, autoTitle = '';
 $('track').addEventListener('input', () => {
   clearTimeout(timer);
   timer = setTimeout(async () => {
@@ -68,7 +68,7 @@ $('track').addEventListener('input', () => {
     try {
       const d = await (await fetch('https://soundcloud.com/oembed?format=json&url=' + encodeURIComponent(u))).json();
       const t = (d.title || '').replace(/ by .+$/, '');
-      $('title').value = t;
+      $('title').value = t; autoTitle = t;
       $('prev').innerHTML = '';
       if (d.thumbnail_url) { const i = document.createElement('img'); i.src = d.thumbnail_url; $('prev').appendChild(i); }
       const s = document.createElement('span'); s.textContent = t + ' を取得しました'; $('prev').appendChild(s);
@@ -113,7 +113,12 @@ let url = '';
 $('make').onclick = () => {
   const p = new URLSearchParams();
   const set = (k, id) => { const v = $(id).value.trim(); if (v) p.set(k, v); };
-  set('track', 'track'); set('dl', 'dl'); set('title', 'title');
+  // 追跡用の文字などを削って短くする
+  const clean = s => { try { const u = new URL(s); if (/soundcloud\.com$/.test(u.hostname)) u.search = ''; else if (/dropbox\.com$/.test(u.hostname)) u.searchParams.delete('dl'); return u.href; } catch (e) { return s; } };
+  const tr = $('track').value.trim(), d = $('dl').value.trim(), ti = $('title').value.trim();
+  if (tr) p.set('track', clean(tr));
+  if (d) p.set('dl', clean(d));
+  if (ti && (ti !== autoTitle || !tr)) p.set('title', ti); // 自動で入った曲名のままなら省く
   if ($('show').checked) { set('key', 'key'); set('bpm', 'bpm'); }
   url = new URL('./', location.href).href + '?' + p;
   $('out').innerHTML = '';
